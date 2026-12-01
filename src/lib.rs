@@ -96,27 +96,25 @@ impl FlashHookConfigBuilder {
                 .template
                 .is_none()
         {
-            return Err(VetisError::Config(ConfigError::Hook(
+            return Err(VetisError::config(ConfigError::Hook(
                 "You must provide response or template file".into(),
             )));
         }
 
         Ok(FlashHookConfig {
-            matcher: self
-                .matcher
-                .map_or(None, |val| Some(val)),
+            matcher: self.matcher,
             response: self.response,
             template: self.template,
             status_code: self.status_code,
             headers: self
                 .headers
-                .map_or(None, |val| Some(val.into_boxed_slice())),
+                .map(|val| val.into_boxed_slice()),
         })
     }
 }
 
 /// Configuration for static file serving.
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct FlashHookConfig {
     matcher: Option<Box<dyn MatcherConfig>>,
     response: Option<Str>,
@@ -127,9 +125,10 @@ pub struct FlashHookConfig {
 
 #[typetag::serde(name = "flash")]
 impl HookConfig for FlashHookConfig {
-    fn matcher(&self) -> Option<&Box<dyn MatcherConfig>> {
+    fn matcher(&self) -> Option<&dyn MatcherConfig> {
         self.matcher
             .as_ref()
+            .map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn HookConfig> {
@@ -166,6 +165,15 @@ impl FlashHookConfig {
         &self.response
     }
 
+    /// Return mutable response
+    ///
+    /// # Returns
+    ///
+    /// * `&mut Option<Str>` - The mutable response.
+    pub fn response_mut(&mut self) -> &mut Option<Str> {
+        &mut self.response
+    }
+
     /// Returns template
     ///
     /// # Returns
@@ -173,6 +181,15 @@ impl FlashHookConfig {
     /// * `&str` - The template.
     pub fn template(&self) -> &Option<Str> {
         &self.template
+    }
+
+    /// Returns mutable template
+    ///
+    /// # Returns
+    ///
+    /// * `&mut Option<Str>` - The mutable template.
+    pub fn template_mut(&mut self) -> &mut Option<Str> {
+        &mut self.template
     }
 
     /// Returns status code
@@ -184,6 +201,15 @@ impl FlashHookConfig {
         self.status_code
     }
 
+    /// Returns mutable status code
+    ///
+    /// # Returns
+    ///
+    /// * `&mut u16` - The mutable status code.
+    pub fn status_code_mut(&mut self) -> &mut u16 {
+        &mut self.status_code
+    }
+
     /// Returns headers
     ///
     /// # Returns
@@ -191,5 +217,14 @@ impl FlashHookConfig {
     /// * `&Option<Vec<String, String>>` - The headers.
     pub fn headers(&self) -> &Option<Box<[(Str, Str)]>> {
         &self.headers
+    }
+
+    /// Returns mutable headers
+    ///
+    /// # Returns
+    ///
+    /// * `&mut Option<Box<[(Str, Str)]>>` - The mutable headers.
+    pub fn headers_mut(&mut self) -> &mut Option<Box<[(Str, Str)]>> {
+        &mut self.headers
     }
 }

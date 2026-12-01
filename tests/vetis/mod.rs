@@ -55,7 +55,7 @@ mod tokio {
         )
         .to_be(truthy());
 
-        let mut server = Vetis::from_config(config.server).await?;
+        let mut server = Vetis::from_config(config.server);
         server
             .start()
             .await?;
