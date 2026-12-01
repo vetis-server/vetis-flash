@@ -41,16 +41,12 @@ impl FlashHook {
 }
 
 impl Hook for FlashHook {
-    fn setup<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
+    fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
         Box::pin(async move {
-            let matcher = if let Some(matcher_config) = self
+            let matcher = self
                 .config
                 .matcher()
-            {
-                Some(matcher_config.boxed_matcher())
-            } else {
-                None
-            };
+                .map(|matcher_config| matcher_config.boxed_matcher());
             self.matcher = matcher;
             Ok(())
         })
@@ -94,7 +90,7 @@ impl Hook for FlashHook {
                     if let Some(root_dir) = request.root_directory() {
                         PathBuf::from_iter([root_dir, template_path])
                     } else {
-                        return Err(VetisError::Host(HostError::Runtime(RuntimeError::new(
+                        return Err(VetisError::host(HostError::Runtime(RuntimeError::new(
                             "Root directory undefined",
                         ))));
                     }
@@ -105,14 +101,14 @@ impl Hook for FlashHook {
                 let template = fs::read_to_string(full_template_path)
                     .await
                     .map_err(|e| {
-                        VetisError::Host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                        VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
                     })?;
 
                 let mut engine = upon::Engine::new();
                 engine
                     .add_template("main", template)
                     .map_err(|e| {
-                        VetisError::Host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                        VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
                     })?;
 
                 let output = engine
@@ -120,7 +116,7 @@ impl Hook for FlashHook {
                     .render(value! { title: "Vetis!" })
                     .to_string()
                     .map_err(|e| {
-                        VetisError::Host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                        VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
                     })?;
 
                 let response = Some(
@@ -132,7 +128,7 @@ impl Hook for FlashHook {
                 return Ok((request, response));
             }
 
-            Err(VetisError::Host(HostError::Runtime(
+            Err(VetisError::host(HostError::Runtime(
                 RuntimeError::new("Invalid flash content, must be either response or template.")
                     .with_status_code(StatusCode::NOT_FOUND),
             )))
