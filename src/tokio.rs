@@ -38,6 +38,16 @@ impl FlashHook {
     pub fn new(config: FlashHookConfig) -> FlashHook {
         FlashHook { matcher: None, config }
     }
+
+    /// Return reference to the hook configuration
+    pub fn config(&self) -> &FlashHookConfig {
+        &self.config
+    }
+
+    /// Return mutable reference to the hook configuration
+    pub fn config_mut(&mut self) -> &mut FlashHookConfig {
+        &mut self.config
+    }
 }
 
 impl Hook for FlashHook {
