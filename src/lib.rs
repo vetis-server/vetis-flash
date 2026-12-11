@@ -89,13 +89,7 @@ impl FlashHookConfigBuilder {
     ///
     /// * `VetisResult<FlashConfig>` - The `StaticHookConfig` with the configured settings.
     pub fn build(self) -> VetisResult<FlashHookConfig> {
-        if self
-            .response
-            .is_none()
-            && self
-                .template
-                .is_none()
-        {
+        if self.response.is_none() && self.template.is_none() {
             return Err(VetisError::config(ConfigError::Hook(
                 "You must provide response or template file".into(),
             )));
@@ -106,9 +100,7 @@ impl FlashHookConfigBuilder {
             response: self.response,
             template: self.template,
             status_code: self.status_code,
-            headers: self
-                .headers
-                .map(|val| val.into_boxed_slice()),
+            headers: self.headers.map(|val| val.into_boxed_slice()),
         })
     }
 }
@@ -126,9 +118,7 @@ pub struct FlashHookConfig {
 #[typetag::serde(name = "flash")]
 impl HookConfig for FlashHookConfig {
     fn matcher(&self) -> Option<&dyn MatcherConfig> {
-        self.matcher
-            .as_ref()
-            .map(|m| m.as_ref())
+        self.matcher.as_ref().map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn HookConfig> {

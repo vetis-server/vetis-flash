@@ -36,7 +36,10 @@ impl FlashHook {
     ///
     /// * `FlashHook` - The static path
     pub fn new(config: FlashHookConfig) -> FlashHook {
-        FlashHook { matcher: None, config }
+        FlashHook {
+            matcher: None,
+            config,
+        }
     }
 
     /// Return reference to the hook configuration
@@ -63,7 +66,11 @@ impl Hook for FlashHook {
     }
 
     fn has_matches(&self, context: &Context) -> bool {
-        if let Some(matcher) = &self.matcher { matcher.is_match(context) } else { true }
+        if let Some(matcher) = &self.matcher {
+            matcher.is_match(context)
+        } else {
+            true
+        }
     }
 
     fn phase(&self) -> HookPhase {
@@ -71,8 +78,7 @@ impl Hook for FlashHook {
     }
 
     fn matcher_mut(&mut self) -> Option<&mut Box<dyn Matcher>> {
-        self.matcher
-            .as_mut()
+        self.matcher.as_mut()
     }
 
     fn handle<'a>(
@@ -81,20 +87,14 @@ impl Hook for FlashHook {
         _response: Option<Response>,
     ) -> VetisFutureResult<'a, (Request, Option<Response>)> {
         let future = async move {
-            if let Some(content) = self
-                .config
-                .response()
-            {
+            if let Some(content) = self.config.response() {
                 let response = Some(
                     Response::builder()
                         .status(http::StatusCode::OK)
                         .body(HttpBody::text(content)),
                 );
                 return Ok((request, response));
-            } else if let Some(template) = self
-                .config
-                .template()
-            {
+            } else if let Some(template) = self.config.template() {
                 let template_path = Path::new(template);
                 let full_template_path = if template_path.is_relative() {
                     if let Some(root_dir) = request.root_directory() {
@@ -108,18 +108,14 @@ impl Hook for FlashHook {
                     template_path.to_path_buf()
                 };
 
-                let template = fs::read_to_string(full_template_path)
-                    .await
-                    .map_err(|e| {
-                        VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
-                    })?;
+                let template = fs::read_to_string(full_template_path).await.map_err(|e| {
+                    VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                })?;
 
                 let mut engine = upon::Engine::new();
-                engine
-                    .add_template("main", template)
-                    .map_err(|e| {
-                        VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
-                    })?;
+                engine.add_template("main", template).map_err(|e| {
+                    VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                })?;
 
                 let output = engine
                     .template("main")
