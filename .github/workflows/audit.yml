@@ -4,6 +4,9 @@ permissions:
   contents: read
 
 on:
+    push:
+        branches:
+            - main
     schedule:
         - cron: "0 0 * * *"
 
@@ -13,4 +16,3 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - uses: EmbarkStudios/cargo-deny-action@v2
-
