@@ -17,7 +17,7 @@ Add this to your `Cargo.toml`:
 vetis-flash = "0.1.0"
 ```
 
-### Runtime Features
+### Feature Flags
 
 Choose the appropriate runtime feature for your project:
 
