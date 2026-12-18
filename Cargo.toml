@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT OR Apache-2.0"
 keywords = ["http", "modules", "server", "rest-server"]
 publish = true
-rust-version = "1.86.0"
+rust-version = "1.90.0"
 
 [lints.cargo]
 unused_dependencies = "deny"
@@ -24,19 +24,19 @@ runtime-tokio = ["dep:vetis-tokio", "dep:tokio"]
 
 [dependencies]
 cel = "0.16.0"
-http = "1.5.0"
-hyper-body-utils = { version = "0.1.18", default-features = false }
+http = "1.6.0"
+hyper-body-utils = { version = "0.1.22", default-features = false }
 serde = { version = "1.0.228", features = ["derive", "rc"] }
 tokio = { version = "1.54.1", optional = true }
 typetag = "0.2.22"
-vetis = { path = "../vetis/vetis" }
+vetis = { version = "0.1.7" }
 vetis-tokio = { path = "../vetis-tokio", optional = true }
 upon = "0.11.0"
 
 [dev-dependencies]
-caramelo = "0.1.6"
-deboa = { version = "0.1.8" }
-deboa-tokio = { version = "0.2.0", default-features = false, features = [
+caramelo = "0.1.7"
+deboa = { version = "0.1.9" }
+deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
   "http2",
   "rust-tls",
   "default-rustls-provider",
