@@ -27,14 +27,6 @@ unsafe impl Sync for FlashHook {}
 
 impl FlashHook {
     /// Create a new static path with provided configuration
-    ///
-    /// # Arguments
-    ///
-    /// * `config` - The configuration for the static path
-    ///
-    /// # Returns
-    ///
-    /// * `FlashHook` - The static path
     pub fn new(config: FlashHookConfig) -> FlashHook {
         FlashHook {
             matcher: None,
