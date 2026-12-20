@@ -9,6 +9,7 @@ use vetis::{
     Request,
     errors::RuntimeError,
     hook::{Hook, HookConfig, HookPhase},
+    host::HostContext,
     matcher::Matcher,
 };
 use vetis_tokio::{
@@ -89,7 +90,10 @@ impl Hook for FlashHook {
             } else if let Some(template) = self.config.template() {
                 let template_path = Path::new(template);
                 let full_template_path = if template_path.is_relative() {
-                    if let Some(root_dir) = request.root_directory() {
+                    let host_context = request.extensions().get::<HostContext>();
+                    if let Some(context) = host_context
+                        && let Some(root_dir) = context.root_directory()
+                    {
                         PathBuf::from_iter([root_dir, template_path])
                     } else {
                         return Err(VetisError::host(HostError::Runtime(RuntimeError::new(
