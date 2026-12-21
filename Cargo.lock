@@ -2329,7 +2329,7 @@ dependencies = [
 
 [[package]]
 name = "vetis-flash"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "caramelo",
  "cel",
