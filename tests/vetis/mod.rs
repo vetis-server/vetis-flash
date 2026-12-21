@@ -50,23 +50,30 @@ mod tokio {
             .certificate(DeboaCertificate::from_slice(&cert, ContentEncoding::DER))
             .build();
 
-        let request = request::get("https://localhost:8443/")?
+        let response = request::get("https://localhost:8443/")?
             .version(Version::HTTP_2)
             .send_with(&client)
             .await?;
 
-        assert_eq!(request.status(), http::StatusCode::OK);
-        assert_eq!(request.text().await?, "Hola VeTiS!");
+        assert_eq!(response.status(), http::StatusCode::OK);
+        assert_eq!(response.text().await?, "Hola VeTiS!");
 
-        let request = request::get("https://localhost:8443/template")?
+        let response = request::get("https://localhost:8443/template")?
             .version(Version::HTTP_2)
             .send_with(&client)
             .await?;
 
-        assert_eq!(request.status(), http::StatusCode::OK);
+        assert_eq!(response.status(), http::StatusCode::OK);
+
+        #[cfg(target_family = "unix")]
         assert_eq!(
-            request.text().await?,
+            response.text().await?,
             "<html>\n\n<head>\n    <title>\n         Vetis! \n    </title>\n</head>\n\n<body>\n\n</body>\n\n</html>\n"
+        );
+        #[cfg(target_os = "windows")]
+        assert_eq!(
+            response.text().await?,
+            "<html>\r\n\r\n<head>\r\n    <title>\r\n         Vetis! \r\n    </title>\r\n</head>\r\n\r\n<body>\r\n\r\n</body>\r\n\r\n</html>\r\n"
         );
 
         server.stop().await?;
