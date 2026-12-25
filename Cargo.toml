@@ -26,10 +26,10 @@ runtime-tokio = ["dep:vetis-tokio", "dep:tokio"]
 cel = "0.16.0"
 http = "1.6.0"
 hyper-body-utils = { version = "0.1.22", default-features = false }
-serde = { version = "1.0.228", features = ["derive", "rc"] }
-tokio = { version = "1.54.1", optional = true }
+serde = { version = "1.0.230", features = ["derive", "rc"] }
+tokio = { version = "1.55.0", optional = true }
 typetag = "0.2.22"
-vetis = { version = "0.1.8-dev.1" }
+vetis = { version = "0.1.8" }
 vetis-tokio = { version = "0.1.2-dev.1", optional = true }
 upon = "0.11.0"
 
@@ -43,7 +43,7 @@ deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
   "default-rustls-verifier",
 ] }
 serde_yaml_ng = "0.10.0"
-tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
+tokio = { version = "1.55.0", default-features = false, features = ["macros"] }
 vetis-macros = { version = "0.1.4-dev.1" }
 
 # [patch.crates-io]
